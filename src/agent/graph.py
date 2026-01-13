@@ -1,54 +1,25 @@
-"""LangGraph single-node graph template.
+from langchain_core.messages import AnyMessage
+from langchain_core.runnables import RunnableConfig
+from langgraph.prebuilt import create_react_agent
+from langgraph.prebuilt.chat_agent_executor import AgentState
 
-Returns a predefined response. Replace logic and configuration as needed.
-"""
+from agent.my_llm import llm_gpt
+from agent.tools.tool_demo3 import calculate3
+from agent.tools.tool_demo4 import runnable_tool
+from agent.tools.tool_demo5 import MySearchTool
 
-from __future__ import annotations
+# 创建网络搜索的工具
+mySearchtool = MySearchTool()
 
-from dataclasses import dataclass
-from typing import Any, Dict
-
-from langgraph.graph import StateGraph
-from langgraph.runtime import Runtime
-from typing_extensions import TypedDict
-
-
-class Context(TypedDict):
-    """Context parameters for the agent.
-
-    Set these when creating assistants OR when invoking the graph.
-    See: https://langchain-ai.github.io/langgraph/cloud/how-tos/configuration_cloud/
-    """
-
-    my_configurable_param: str
+def prompt(state: AgentState, config: RunnableConfig) -> list[AnyMessage] :
+    user_name = config['configurable'].get('user_name', 'zs')
+    print(user_name)
+    system_message = f'你是一个智能助手，尽可能的调用工具回答用户的问题，当前用户的名字是：{user_name}'
+    return [{'role': 'system', 'content': system_message}] + state['messages']
 
 
-@dataclass
-class State:
-    """Input state for the agent.
-
-    Defines the initial structure of incoming data.
-    See: https://langchain-ai.github.io/langgraph/concepts/low_level/#state
-    """
-
-    changeme: str = "example"
-
-
-async def call_model(state: State, runtime: Runtime[Context]) -> Dict[str, Any]:
-    """Process input and returns output.
-
-    Can use runtime context to alter behavior.
-    """
-    return {
-        "changeme": "output from call_model. "
-        f"Configured with {(runtime.context or {}).get('my_configurable_param')}"
-    }
-
-
-# Define the graph
-graph = (
-    StateGraph(State, context_schema=Context)
-    .add_node(call_model)
-    .add_edge("__start__", "call_model")
-    .compile(name="New Graph")
+graph = create_react_agent(
+    llm_gpt,
+    tools=[calculate3, runnable_tool, mySearchtool],
+    prompt=prompt
 )
