@@ -75,22 +75,22 @@ conversational_rag_chain = RunnableWithMessageHistory(
     output_messages_key='answer', # 输出消息的键
 )
 
-resp1 = conversational_rag_chain.invoke(
-    {"input" : "可以开票吗"},
-    config={
-        "configurable": {"session_id": "user123"}
-    }
-)
-print("问题：可以开票吗")
-print("回答：" + resp1['answer'], end='\n\n')
-
-
-
-resp1 = conversational_rag_chain.invoke(
-    {"input" : "税前还是税后"},
-    config={
-        "configurable": {"session_id": "user123"}
-    }
-)
-print("问题：税前还是税后")
-print("回答：" + resp1['answer'])
+# resp1 = conversational_rag_chain.invoke(
+#     {"input" : "可以开票吗"},
+#     config={
+#         "configurable": {"session_id": "user123"}
+#     }
+# )
+# print("问题：可以开票吗")
+# print("回答：" + resp1['answer'], end='\n\n')
+#
+#
+#
+# resp1 = conversational_rag_chain.invoke(
+#     {"input" : "税前还是税后"},
+#     config={
+#         "configurable": {"session_id": "user123"}
+#     }
+# )
+# print("问题：税前还是税后")
+# print("回答：" + resp1['answer'])
